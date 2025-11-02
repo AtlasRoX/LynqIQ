@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { v4 as uuidv4 } from "uuid"
 import type { Product, AnomalyAlert } from "@/lib/types"
-import { db } from "@/lib/storage/indexeddb"
+import { getAllFromStore, addToStore, updateInStore, deleteFromStore, TABLE_NAMES } from "@/lib/supabase/db"
 
 const PRODUCT_STORE = "products"
 
@@ -17,7 +17,7 @@ export function useProducts() {
       try {
         setLoading(true)
         setError(null)
-        const allProducts = await db.getAllFromStore<Product>(PRODUCT_STORE)
+        const allProducts = await getAllFromStore<Product>(TABLE_NAMES.PRODUCTS);
         setProducts(allProducts)
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to fetch products")
@@ -31,81 +31,79 @@ export function useProducts() {
   const addProduct = useCallback(
     async (product: Omit<Product, "id" | "createdAt" | "updatedAt">) => {
       try {
-        setError(null)
-        const newProduct: Product = {
+        setError(null);
+        const newProduct: Omit<Product, "id"> = {
           ...product,
-          id: uuidv4(),
           createdAt: Date.now(),
           updatedAt: Date.now(),
-        }
-        await db.addToStore(PRODUCT_STORE, newProduct)
-        setProducts((prev) => [...prev, newProduct])
-        return newProduct
+        };
+        await addToStore(TABLE_NAMES.PRODUCTS, newProduct);
+        refresh();
+        return newProduct as Product;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to add product")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to add product");
+        throw err;
       }
     },
     [],
-  )
+  );
 
   const updateProduct = useCallback(
     async (id: string, updates: Partial<Product>) => {
       try {
-        setError(null)
-        const product = products.find((p) => p.id === id)
-        if (!product) throw new Error("Product not found")
+        setError(null);
+        const product = products.find((p) => p.id === id);
+        if (!product) throw new Error("Product not found");
 
         if (updates.cost && updates.cost > product.cost) {
-            const newAnomaly: AnomalyAlert = {
-                id: uuidv4(),
+            const newAnomaly: Omit<AnomalyAlert, "id"> = {
                 type: "increasing_cost",
                 productId: product.id,
                 severity: "medium",
-                message: `The cost of "${product.name}" has increased from $${product.cost} to $${updates.cost}`,
+                message: `The cost of "${product.name}" has increased from ৳{product.cost} to ৳{updates.cost}`,
                 data: { productId: product.id, oldCost: product.cost, newCost: updates.cost },
                 createdAt: Date.now(),
             };
-            await db.addToStore("anomalies", newAnomaly);
+            await addToStore(TABLE_NAMES.ANOMALIES, newAnomaly);
         }
 
-        const updatedProduct = { ...product, ...updates, updatedAt: Date.now() }
-        await db.updateInStore(PRODUCT_STORE, updatedProduct)
-        setProducts((prev) => prev.map((p) => (p.id === id ? updatedProduct : p)))
+        const updatedProduct = { ...product, ...updates, updatedAt: Date.now() };
+        await updateInStore(TABLE_NAMES.PRODUCTS, updatedProduct);
+        setProducts((prev) => prev.map((p) => (p.id === id ? updatedProduct : p)));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to update product")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to update product");
+        throw err;
       }
     },
     [products],
-  )
+  );
 
   const deleteProduct = useCallback(
     async (id: string) => {
       try {
-        setError(null)
-        await db.deleteFromStore(PRODUCT_STORE, id)
-        setProducts((prev) => prev.filter((p) => p.id !== id))
+        setError(null);
+        await deleteFromStore(TABLE_NAMES.PRODUCTS, id);
+        setProducts((prev) => prev.filter((p) => p.id !== id));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to delete product")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to delete product");
+        throw err;
       }
     },
     [],
-  )
+  );
 
   const refresh = useCallback(async () => {
     try {
-      setLoading(true)
-      setError(null)
-      const allProducts = await db.getAllFromStore<Product>(PRODUCT_STORE)
-      setProducts(allProducts)
+      setLoading(true);
+      setError(null);
+      const allProducts = await getAllFromStore<Product>(TABLE_NAMES.PRODUCTS);
+      setProducts(allProducts);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to refresh")
+      setError(err instanceof Error ? err.message : "Failed to refresh");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   return {
     products,

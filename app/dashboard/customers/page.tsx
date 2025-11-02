@@ -7,6 +7,9 @@ import DashboardHeader from "@/components/dashboard/header"
 import { useCustomers } from "@/lib/data/customers"
 import CustomerForm from "@/components/forms/customer-form"
 import CustomerTable from "@/components/tables/customer-table"
+import { CSVUpload } from "@/components/csv-upload"
+import { Button } from "@/components/ui/button"
+import { exportToCSV } from "@/lib/utils/csv-export"
 
 export default function CustomersPage() {
   const router = useRouter()
@@ -43,6 +46,10 @@ export default function CustomersPage() {
     )
   }
 
+  const exportCustomersToCSV = () => {
+    exportToCSV("customers.csv", customers)
+  }
+
   return (
     <main className="min-h-screen bg-background">
       <DashboardHeader user={user} />
@@ -54,16 +61,26 @@ export default function CustomersPage() {
             <h1 className="text-3xl font-bold text-foreground">Customers</h1>
             <p className="text-muted-foreground">Manage your customer database</p>
           </div>
-          <button
-            onClick={() => {
-              setEditingId(null)
-              setShowForm(!showForm)
-            }}
-            className="px-6 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition"
-          >
-            {showForm ? "Cancel" : "Add Customer"}
-          </button>
+          <div className="flex gap-2">
+            <Button
+              onClick={exportCustomersToCSV}
+              className="px-6 py-2 rounded-lg bg-secondary text-secondary-foreground font-medium hover:bg-secondary/90 transition"
+            >
+              Export
+            </Button>
+            <Button
+              onClick={() => {
+                setEditingId(null)
+                setShowForm(!showForm)
+              }}
+              className="px-6 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition"
+            >
+              {showForm ? "Cancel" : "Add Customer"}
+            </Button>
+          </div>
         </div>
+
+        <CSVUpload />
 
         {/* Form */}
         {showForm && <CustomerForm onSuccess={() => setShowForm(false)} editingId={editingId} />}

@@ -43,7 +43,7 @@ export default function CustomerTable({ customers, loading, onEdit, onDelete }: 
               <td className="px-6 py-4 text-sm text-muted-foreground">{customer.email}</td>
               <td className="px-6 py-4 text-sm text-muted-foreground">{customer.phone || "-"}</td>
               <td className="px-6 py-4 text-sm text-muted-foreground">{customer.company || "-"}</td>
-              <td className="px-6 py-4 text-sm text-accent font-medium">${customer.totalSpent.toFixed(2)}</td>
+              <td className="px-6 py-4 text-sm text-accent font-medium">৳{customer.totalSpent.toFixed(2)}</td>
               <td className="px-6 py-4 text-sm text-muted-foreground">{customer.totalOrders}</td>
               <td className="px-6 py-4 text-sm flex gap-2">
                 <button onClick={() => onEdit(customer.id)} className="text-primary hover:text-primary/80 font-medium">

@@ -123,7 +123,7 @@ export default function SaleForm({ onSuccess, editingId, customers, products }: 
               <option value="">Select product...</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} (${p.price})
+                  {p.name} (৳{p.price})
                 </option>
               ))}
             </select>
@@ -142,7 +142,7 @@ export default function SaleForm({ onSuccess, editingId, customers, products }: 
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">Unit Price ($)*</label>
+            <label className="block text-sm font-medium text-foreground mb-2">Unit Price (৳)*</label>
             <input
               type="number"
               required
@@ -184,7 +184,7 @@ export default function SaleForm({ onSuccess, editingId, customers, products }: 
             <input
               type="text"
               disabled
-              value={`$${(formData.quantity * formData.unitPrice).toFixed(2)}`}
+              value={`৳${(formData.quantity * formData.unitPrice).toFixed(2)}`}
               className="w-full px-4 py-2 rounded-lg bg-input border border-border text-foreground disabled:opacity-50"
             />
           </div>

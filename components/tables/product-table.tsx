@@ -42,8 +42,8 @@ export default function ProductTable({ products, loading, onEdit, onDelete }: Pr
               <td className="px-6 py-4 text-sm text-foreground font-medium">{product.name}</td>
               <td className="px-6 py-4 text-sm text-muted-foreground">{product.sku}</td>
               <td className="px-6 py-4 text-sm text-muted-foreground">{product.category}</td>
-              <td className="px-6 py-4 text-sm text-muted-foreground">${product.cost.toFixed(2)}</td>
-              <td className="px-6 py-4 text-sm text-muted-foreground">${product.price.toFixed(2)}</td>
+              <td className="px-6 py-4 text-sm text-muted-foreground">৳{product.cost.toFixed(2)}</td>
+              <td className="px-6 py-4 text-sm text-muted-foreground">৳{product.price.toFixed(2)}</td>
               <td className="px-6 py-4 text-sm text-accent font-medium">
                 {(((product.price - product.cost) / product.price) * 100) | 0}%
               </td>

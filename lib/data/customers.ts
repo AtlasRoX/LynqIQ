@@ -1,76 +1,81 @@
-"use client"
+"use client";
 
-import type { Customer } from "@/lib/types"
-import { useStorage } from "@/lib/storage/hooks"
-import { useCallback, useState } from "react"
-
-const CUSTOMERS_KEY = "lynqiq-customers"
+import { useState, useEffect, useCallback } from "react";
+import type { Customer } from "@/lib/types";
+import { getAllFromStore, addToStore, updateInStore, deleteFromStore, TABLE_NAMES } from "@/lib/supabase/db";
 
 export function useCustomers() {
-  const {
-    value: customers,
-    setValue: setCustomers,
-    loading,
-  } = useStorage<Customer[]>(CUSTOMERS_KEY, [], {
-    encrypt: true,
-  })
-  const [error, setError] = useState<string | null>(null)
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchCustomers = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const allCustomers = await getAllFromStore<Customer>(TABLE_NAMES.CUSTOMERS);
+      setCustomers(allCustomers);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch customers");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCustomers();
+  }, [fetchCustomers]);
 
   const addCustomer = useCallback(
     async (customer: Omit<Customer, "id" | "createdAt" | "updatedAt">) => {
       try {
-        setError(null)
-        const newCustomer: Customer = {
+        setError(null);
+        const newCustomer: Omit<Customer, "id"> = {
           ...customer,
-          id: `customer_${Date.now()}`,
           createdAt: Date.now(),
           updatedAt: Date.now(),
-        }
-        await setCustomers([...customers, newCustomer])
-        return newCustomer
+        };
+        await addToStore(TABLE_NAMES.CUSTOMERS, newCustomer);
+        fetchCustomers(); // Refresh the list
+        return newCustomer as Customer;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to add customer")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to add customer");
+        throw err;
       }
     },
-    [customers, setCustomers],
-  )
+    [fetchCustomers]
+  );
 
   const updateCustomer = useCallback(
     async (id: string, updates: Partial<Customer>) => {
       try {
-        setError(null)
-        const updated = customers.map((c) => (c.id === id ? { ...c, ...updates, updatedAt: Date.now() } : c))
-        await setCustomers(updated)
+        setError(null);
+        const customer = customers.find((c) => c.id === id);
+        if (!customer) throw new Error("Customer not found");
+        const updatedCustomer = { ...customer, ...updates, updatedAt: Date.now() };
+        await updateInStore(TABLE_NAMES.CUSTOMERS, updatedCustomer);
+        setCustomers((prev) => prev.map((c) => (c.id === id ? updatedCustomer : c)));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to update customer")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to update customer");
+        throw err;
       }
     },
-    [customers, setCustomers],
-  )
+    [customers]
+  );
 
   const deleteCustomer = useCallback(
     async (id: string) => {
       try {
-        setError(null)
-        await setCustomers(customers.filter((c) => c.id !== id))
+        setError(null);
+        await deleteFromStore(TABLE_NAMES.CUSTOMERS, id);
+        setCustomers((prev) => prev.filter((c) => c.id !== id));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to delete customer")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to delete customer");
+        throw err;
       }
     },
-    [customers, setCustomers],
-  )
-
-  const refresh = useCallback(async () => {
-    try {
-      setError(null)
-      await new Promise((resolve) => setTimeout(resolve, 100))
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to refresh")
-    }
-  }, [])
+    []
+  );
 
   return {
     customers,
@@ -79,6 +84,6 @@ export function useCustomers() {
     addCustomer,
     updateCustomer,
     deleteCustomer,
-    refresh,
-  }
+    refresh: fetchCustomers,
+  };
 }

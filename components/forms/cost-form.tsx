@@ -95,7 +95,7 @@ export default function CostForm({ onSuccess, editingId }: CostFormProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">Amount ($)*</label>
+            <label className="block text-sm font-medium text-foreground mb-2">Amount (৳)*</label>
             <input
               type="number"
               required

@@ -5,42 +5,55 @@ import type { BusinessMetrics } from "@/lib/types"
 interface KPICardsProps {
   metrics: BusinessMetrics | null
   loading: boolean
+  metricsChanges: {
+    revenueChange: number
+    costsChange: number
+    profitChange: number
+    unitsSoldChange: number
+    activeCustomersChange: number
+  }
 }
 
-export default function KPICards({ metrics, loading }: KPICardsProps) {
+export default function KPICards({ metrics, loading, metricsChanges }: KPICardsProps) {
+  const formatChange = (change: number) => {
+    if (change === 0) return "+0%"
+    const sign = change > 0 ? "+" : ""
+    return `${sign}${change.toFixed(1)}%`
+  }
+
   const kpis = metrics
     ? [
-        { label: "Total Revenue", value: `$${metrics.totalRevenue.toFixed(2)}`, change: "+12.5%", positive: true },
+        { label: "Total Revenue", value: `৳${metrics.totalRevenue.toFixed(2)}`, change: formatChange(metricsChanges.revenueChange), positive: metricsChanges.revenueChange >= 0 },
         {
           label: "Total Expenses",
-          value: `$${metrics.totalCosts.toFixed(2)}`,
-          change: "-2.3%",
-          positive: false,
+          value: `৳${metrics.totalCosts.toFixed(2)}`,
+          change: formatChange(metricsChanges.costsChange),
+          positive: metricsChanges.costsChange <= 0,
         },
-        { label: "Profit", value: `$${metrics.profit.toFixed(2)}`, change: "+8.2%", positive: true },
+        { label: "Profit", value: `৳${metrics.profit.toFixed(2)}`, change: formatChange(metricsChanges.profitChange), positive: metricsChanges.profitChange >= 0 },
         {
           label: "Profit Margin",
           value: `${metrics.profitMargin.toFixed(1)}%`,
-          change: "+2.1%",
+          change: "N/A", // No change data for this metric
           positive: true,
         },
-        { label: "ROI", value: `${metrics.roi.toFixed(1)}%`, change: "-3.2%", positive: false },
+        { label: "ROI", value: `${metrics.roi.toFixed(1)}%`, change: "N/A", positive: true }, // No change data for this metric
         {
           label: "Total Sales",
           value: metrics.totalSales.toString(),
-          change: "+5.4%",
-          positive: true,
+          change: formatChange(metricsChanges.unitsSoldChange),
+          positive: metricsChanges.unitsSoldChange >= 0,
         },
         {
           label: "Total Customers",
           value: metrics.totalCustomers.toString(),
-          change: "+3.1%",
-          positive: true,
+          change: formatChange(metricsChanges.activeCustomersChange),
+          positive: metricsChanges.activeCustomersChange >= 0,
         },
         {
           label: "Total Products",
           value: metrics.totalProducts.toString(),
-          change: "+0%",
+          change: "N/A", // No change data for this metric
           positive: true,
         },
         {
@@ -57,25 +70,25 @@ export default function KPICards({ metrics, loading }: KPICardsProps) {
         },
         {
           label: "Avg Order Value",
-          value: `$${metrics.averageOrderValue.toFixed(2)}`,
-          change: "+1.5%",
+          value: `৳${metrics.averageOrderValue.toFixed(2)}`,
+          change: "N/A", // No change data for this metric
           positive: true,
         },
-        { label: "Health Score", value: `${metrics.healthScore}/100`, change: "+5%", positive: true },
+        { label: "Health Score", value: `${metrics.healthScore}/100`, change: "N/A", positive: true }, // No change data for this metric
       ]
     : [
-        { label: "Total Revenue", value: "$0", change: "+0%", positive: true },
-        { label: "Total Expenses", value: "$0", change: "+0%", positive: true },
-        { label: "Profit", value: "$0", change: "+0%", positive: true },
-        { label: "Profit Margin", value: "0%", change: "+0%", positive: true },
-        { label: "ROI", value: "0%", change: "+0%", positive: true },
+        { label: "Total Revenue", value: "৳0", change: "+0%", positive: true },
+        { label: "Total Expenses", value: "৳0", change: "+0%", positive: true },
+        { label: "Profit", value: "৳0", change: "+0%", positive: true },
+        { label: "Profit Margin", value: "0%", change: "N/A", positive: true },
+        { label: "ROI", value: "0%", change: "N/A", positive: true },
         { label: "Total Sales", value: "0", change: "+0%", positive: true },
         { label: "Total Customers", value: "0", change: "+0%", positive: true },
-        { label: "Total Products", value: "0", change: "+0%", positive: true },
+        { label: "Total Products", value: "0", change: "N/A", positive: true },
         { label: "Best Product", value: "N/A", change: "No data", positive: false },
         { label: "Anomaly Rate", value: "0%", change: "No data", positive: true },
-        { label: "Avg Order Value", value: "$0", change: "+0%", positive: true },
-        { label: "Health Score", value: "50/100", change: "+0%", positive: true },
+        { label: "Avg Order Value", value: "৳0", change: "N/A", positive: true },
+        { label: "Health Score", value: "50/100", change: "N/A", positive: true },
       ]
 
   return (

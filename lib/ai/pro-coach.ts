@@ -10,9 +10,8 @@ Be concise but thorough. Always provide specific numbers and percentages.`
 export async function generateCoachInsight(
   context: string,
   tone: "formal" | "casual" | "technical" = "formal",
-  apiKey?: string,
 ): Promise<string> {
-  // If no API key provided, use cached fallback insights
+  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
   if (!apiKey) {
     return getFallbackInsight(context)
   }
@@ -55,7 +54,8 @@ export async function generateCoachInsight(
   }
 }
 
-export async function generateBusinessQA(question: string, context: string, apiKey?: string): Promise<string> {
+export async function generateBusinessQA(question: string, context: string): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return getFallbackQA(question)
   }
@@ -219,11 +219,5 @@ Your data will be analyzed in real-time as it's updated.`
 }
 
 function getFallbackQA(question: string): string {
-  return `To get AI-powered answers to your questions, please add your Gemini Pro API key in Settings > Pro Features.
-
-Common questions we can answer:
-- Why did profit drop last week?
-- Which products should I discontinue?
-- How can I optimize pricing?
-- What's driving my best sales?`
+  return `AI-powered answers are currently unavailable. Please try again later or contact support if the issue persists.`
 }

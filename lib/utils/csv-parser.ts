@@ -1,10 +1,5 @@
-"use client"
-
-import type { Product, Sale, Customer, Cost } from "@/lib/types"
-
 interface CSVResult {
   type: "products" | "sales" | "customers" | "costs"
-  data: any[]
   errors: string[]
 }
 
@@ -58,7 +53,7 @@ export class CSVParser {
     return null
   }
 
-  static parseProducts(rows: string[][]): Product[] {
+  static parseProducts(rows: string[][]): Omit<Product, "id">[] {
     const [headers, ...data] = rows
     const headerLower = headers.map((h) => h.toLowerCase())
 
@@ -71,7 +66,6 @@ export class CSVParser {
     return data
       .filter((row) => row[nameIdx]?.trim())
       .map((row) => ({
-        id: `prod-${Date.now()}-${Math.random()}`,
         name: row[nameIdx] || "Unknown",
         sku: row[skuIdx] || "",
         cost: Number.parseFloat(row[costIdx]) || 0,
@@ -82,7 +76,7 @@ export class CSVParser {
       }))
   }
 
-  static parseSales(rows: string[][]): Sale[] {
+  static parseSales(rows: string[][]): Omit<Sale, "id">[] {
     const [headers, ...data] = rows
     const headerLower = headers.map((h) => h.toLowerCase())
 
@@ -95,7 +89,6 @@ export class CSVParser {
     return data
       .filter((row) => row[custIdx]?.trim() && row[prodIdx]?.trim())
       .map((row) => ({
-        id: `sale-${Date.now()}-${Math.random()}`,
         customerId: row[custIdx] || "",
         productId: row[prodIdx] || "",
         quantity: Number.parseInt(row[qtyIdx]) || 1,
@@ -107,7 +100,7 @@ export class CSVParser {
       }))
   }
 
-  static parseCustomers(rows: string[][]): Customer[] {
+  static parseCustomers(rows: string[][]): Omit<Customer, "id">[] {
     const [headers, ...data] = rows
     const headerLower = headers.map((h) => h.toLowerCase())
 
@@ -119,7 +112,6 @@ export class CSVParser {
     return data
       .filter((row) => row[nameIdx]?.trim())
       .map((row) => ({
-        id: `cust-${Date.now()}-${Math.random()}`,
         name: row[nameIdx] || "Unknown",
         email: row[emailIdx] || "",
         phone: row[phoneIdx] || "",
@@ -131,7 +123,7 @@ export class CSVParser {
       }))
   }
 
-  static parseCosts(rows: string[][]): Cost[] {
+  static parseCosts(rows: string[][]): Omit<Cost, "id">[] {
     const [headers, ...data] = rows
     const headerLower = headers.map((h) => h.toLowerCase())
 
@@ -142,7 +134,6 @@ export class CSVParser {
     return data
       .filter((row) => row[amtIdx]?.trim())
       .map((row) => ({
-        id: `cost-${Date.now()}-${Math.random()}`,
         category: (row[catIdx] || "other") as "product" | "marketing" | "operations" | "other",
         amount: Number.parseFloat(row[amtIdx]) || 0,
         description: row[descIdx] || "Imported cost",
@@ -157,7 +148,7 @@ export class CSVParser {
     const rows = this.parseCSV(content)
 
     if (rows.length < 2) {
-      return { type: "products", data: [], errors: ["Invalid CSV: requires headers and at least one row"] }
+      return { type: "products", errors: ["Invalid CSV: requires headers and at least one row"] }
     }
 
     const headers = rows[0]
@@ -166,7 +157,6 @@ export class CSVParser {
     if (!type) {
       return {
         type: "products",
-        data: [],
         errors: [
           "Could not detect CSV type. Ensure it contains proper headers for products, sales, customers, or costs.",
         ],
@@ -174,28 +164,36 @@ export class CSVParser {
     }
 
     try {
-      let data: any[] = []
+      let parsedData: any[] = []
+      let tableName: string = ""
 
       switch (type) {
         case "products":
-          data = this.parseProducts(rows)
+          parsedData = this.parseProducts(rows)
+          tableName = TABLE_NAMES.PRODUCTS
           break
         case "sales":
-          data = this.parseSales(rows)
+          parsedData = this.parseSales(rows)
+          tableName = TABLE_NAMES.SALES
           break
         case "customers":
-          data = this.parseCustomers(rows)
+          parsedData = this.parseCustomers(rows)
+          tableName = TABLE_NAMES.CUSTOMERS
           break
         case "costs":
-          data = this.parseCosts(rows)
+          parsedData = this.parseCosts(rows)
+          tableName = TABLE_NAMES.COSTS
           break
       }
 
-      return { type, data, errors: [] }
+      if (parsedData.length > 0) {
+        await addToStore(tableName, parsedData);
+      }
+
+      return { type, errors: [] }
     } catch (error) {
       return {
         type,
-        data: [],
         errors: [error instanceof Error ? error.message : "Unknown parsing error"],
       }
     }

@@ -8,7 +8,7 @@ import KPICards from "@/components/dashboard/kpi-cards"
 import RevenueChart from "@/components/dashboard/revenue-chart"
 import ProductLeaderboard from "@/components/dashboard/product-leaderboard"
 import InsightsSidebar from "@/components/dashboard/insights-sidebar"
-import { useBusinessMetrics } from "@/lib/data/metrics"
+import { useAdvancedAnalytics } from "@/lib/data/advanced-metrics"
 import { AnomalyAlerts } from "@/components/dashboard/anomaly-alerts"
 import { CSVUpload } from "@/components/csv-upload"
 
@@ -17,7 +17,7 @@ export default function DashboardPage() {
   const supabase = getSupabaseClient()
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const { metrics, loading: metricsLoading } = useBusinessMetrics()
+  const { metrics, metricsChanges, loading: metricsLoading } = useAdvancedAnalytics()
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -51,7 +51,7 @@ export default function DashboardPage() {
       <div className="flex flex-col lg:flex-row gap-4 md:gap-6 p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full">
         {/* Main Content */}
         <div className="flex-1 space-y-4 md:space-y-6">
-          <KPICards metrics={metrics} loading={metricsLoading} />
+          <KPICards metrics={metrics} loading={metricsLoading} metricsChanges={metricsChanges} />
 
           <CSVUpload />
           <AnomalyAlerts />

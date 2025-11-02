@@ -5,7 +5,6 @@ import { getSupabaseClient } from "@/lib/supabase-client"
 import Link from "next/link"
 import { useState } from "react"
 import { SyncIndicator } from "./sync-indicator"
-import { DataRefreshButton } from "./data-refresh"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -68,7 +67,6 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
         <div className="flex items-center gap-4">
           <div className="hidden sm:flex items-center gap-3">
             <SyncIndicator />
-            <DataRefreshButton />
           </div>
 
           <DropdownMenu>

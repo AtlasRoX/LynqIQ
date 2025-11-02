@@ -1,70 +1,81 @@
-"use client"
+"use client";
 
-import type { Cost } from "@/lib/types"
-import { useStorage } from "@/lib/storage/hooks"
-import { useCallback, useState } from "react"
-
-const COSTS_KEY = "lynqiq-costs"
+import { useState, useEffect, useCallback } from "react";
+import type { Cost } from "@/lib/types";
+import { getAllFromStore, addToStore, updateInStore, deleteFromStore, TABLE_NAMES } from "@/lib/supabase/db";
 
 export function useCosts() {
-  const { value: costs, setValue: setCosts, loading } = useStorage<Cost[]>(COSTS_KEY, [], { encrypt: true })
-  const [error, setError] = useState<string | null>(null)
+  const [costs, setCosts] = useState<Cost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchCosts = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const allCosts = await getAllFromStore<Cost>(TABLE_NAMES.COSTS);
+      setCosts(allCosts);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch costs");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCosts();
+  }, [fetchCosts]);
 
   const addCost = useCallback(
     async (cost: Omit<Cost, "id" | "createdAt" | "updatedAt">) => {
       try {
-        setError(null)
-        const newCost: Cost = {
+        setError(null);
+        const newCost: Omit<Cost, "id"> = {
           ...cost,
-          id: `cost_${Date.now()}`,
           createdAt: Date.now(),
           updatedAt: Date.now(),
-        }
-        await setCosts([...costs, newCost])
-        return newCost
+        };
+        await addToStore(TABLE_NAMES.COSTS, newCost);
+        fetchCosts(); // Refresh the list
+        return newCost as Cost;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to add cost")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to add cost");
+        throw err;
       }
     },
-    [costs, setCosts],
-  )
+    [fetchCosts]
+  );
 
   const updateCost = useCallback(
     async (id: string, updates: Partial<Cost>) => {
       try {
-        setError(null)
-        const updated = costs.map((c) => (c.id === id ? { ...c, ...updates, updatedAt: Date.now() } : c))
-        await setCosts(updated)
+        setError(null);
+        const cost = costs.find((c) => c.id === id);
+        if (!cost) throw new Error("Cost not found");
+        const updatedCost = { ...cost, ...updates, updatedAt: Date.now() };
+        await updateInStore(TABLE_NAMES.COSTS, updatedCost);
+        setCosts((prev) => prev.map((c) => (c.id === id ? updatedCost : c)));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to update cost")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to update cost");
+        throw err;
       }
     },
-    [costs, setCosts],
-  )
+    [costs]
+  );
 
   const deleteCost = useCallback(
     async (id: string) => {
       try {
-        setError(null)
-        await setCosts(costs.filter((c) => c.id !== id))
+        setError(null);
+        await deleteFromStore(TABLE_NAMES.COSTS, id);
+        setCosts((prev) => prev.filter((c) => c.id !== id));
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to delete cost")
-        throw err
+        setError(err instanceof Error ? err.message : "Failed to delete cost");
+        throw err;
       }
     },
-    [costs, setCosts],
-  )
-
-  const refresh = useCallback(async () => {
-    try {
-      setError(null)
-      await new Promise((resolve) => setTimeout(resolve, 100))
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to refresh")
-    }
-  }, [])
+    []
+  );
 
   return {
     costs,
@@ -73,6 +84,6 @@ export function useCosts() {
     addCost,
     updateCost,
     deleteCost,
-    refresh,
-  }
+    refresh: fetchCosts,
+  };
 }

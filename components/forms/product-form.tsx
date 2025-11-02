@@ -4,15 +4,18 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import { useProducts } from "@/lib/data/products"
-import type { Product } from "@/lib/types"
+import { useCategories } from "@/lib/data/categories";
+import type { Product } from "@/lib/types";
 
 interface ProductFormProps {
-  onSuccess: () => void
-  editingId?: string | null
+  onSuccess: () => void;
+  editingId?: string | null;
 }
 
 export default function ProductForm({ onSuccess, editingId }: ProductFormProps) {
-  const { products, addProduct, updateProduct } = useProducts()
+  const { products, addProduct, updateProduct } = useProducts();
+  const { categories, addCategory } = useCategories();
+  const [newCategory, setNewCategory] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
@@ -21,7 +24,14 @@ export default function ProductForm({ onSuccess, editingId }: ProductFormProps) 
     price: 0,
     description: "",
   })
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
+
+  const handleNewCategory = async () => {
+    if (newCategory.trim() !== "") {
+      await addCategory({ name: newCategory.trim() });
+      setNewCategory("");
+    }
+  };
 
   useEffect(() => {
     if (editingId) {
@@ -94,16 +104,34 @@ export default function ProductForm({ onSuccess, editingId }: ProductFormProps) 
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               className="w-full px-4 py-2 rounded-lg bg-input border border-border text-foreground focus:ring-2 focus:ring-primary outline-none"
             >
-              <option>Electronics</option>
-              <option>Accessories</option>
-              <option>Software</option>
-              <option>Services</option>
-              <option>Other</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.name}>
+                  {category.name}
+                </option>
+              ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">Cost per Unit ($)*</label>
+            <label className="block text-sm font-medium text-foreground mb-2">Or Create New Category</label>
+            <input
+              type="text"
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+              onBlur={handleNewCategory}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleNewCategory();
+                }
+              }}
+              placeholder="e.g., Home Goods"
+              className="w-full px-4 py-2 rounded-lg bg-input border border-border text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Cost per Unit (৳)*</label>
             <input
               type="number"
               required
@@ -116,7 +144,7 @@ export default function ProductForm({ onSuccess, editingId }: ProductFormProps) 
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">Price ($)*</label>
+            <label className="block text-sm font-medium text-foreground mb-2">Price (৳)*</label>
             <input
               type="number"
               required

@@ -40,7 +40,7 @@ export default function CostTable({ costs, loading, onEdit, onDelete }: CostTabl
               <td className="px-6 py-4 text-sm text-muted-foreground">{new Date(cost.date).toLocaleDateString()}</td>
               <td className="px-6 py-4 text-sm text-foreground font-medium capitalize">{cost.category}</td>
               <td className="px-6 py-4 text-sm text-muted-foreground">{cost.description}</td>
-              <td className="px-6 py-4 text-sm text-destructive font-medium">${cost.amount.toFixed(2)}</td>
+              <td className="px-6 py-4 text-sm text-destructive font-medium">৳{cost.amount.toFixed(2)}</td>
               <td className="px-6 py-4 text-sm flex gap-2">
                 <button onClick={() => onEdit(cost.id)} className="text-primary hover:text-primary/80 font-medium">
                   Edit

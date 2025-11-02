@@ -2,10 +2,11 @@
 
 import { useAutoSync } from "@/lib/sync/use-sync"
 import { Badge } from "@/components/ui/badge"
-import { Cloud, CloudOff } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Cloud, CloudOff, RefreshCw } from "lucide-react"
 
 export function SyncIndicator() {
-  const { syncStatus, lastSyncText } = useAutoSync()
+  const { syncStatus, lastSyncText, syncData } = useAutoSync()
 
   const getStatusColor = () => {
     switch (syncStatus) {
@@ -41,9 +42,20 @@ export function SyncIndicator() {
   }
 
   return (
-    <Badge variant="outline" className={`gap-1 ${getStatusColor()}`}>
-      {getIcon()}
-      <span className="text-xs">{getStatusText()}</span>
-    </Badge>
+    <div className="flex items-center gap-2">
+      <Badge variant="outline" className={`gap-1 ${getStatusColor()}`}>
+        {getIcon()}
+        <span className="text-xs">{getStatusText()}</span>
+      </Badge>
+      <Button
+        size="icon"
+        variant="ghost"
+        onClick={syncData}
+        disabled={syncStatus === "syncing"}
+        className="h-7 w-7"
+      >
+        <RefreshCw className={`w-3 h-3 ${syncStatus === "syncing" ? "animate-spin" : ""}`} />
+      </Button>
+    </div>
   )
 }

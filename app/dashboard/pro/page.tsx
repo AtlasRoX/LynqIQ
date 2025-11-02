@@ -78,22 +78,17 @@ export default function ProPage() {
           </p>
         </div>
 
+
+
         {/* API Key Status Banner */}
-        {!settings?.geminiApiKey && (
+        {!process.env.NEXT_PUBLIC_GEMINI_API_KEY && (
           <div className="glass p-6 border border-accent/30 bg-accent/5 rounded-lg flex items-start gap-4">
             <AlertCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <h3 className="font-semibold text-accent mb-2">Unlock Full Pro Features</h3>
+              <h3 className="font-semibold text-accent mb-2">Pro Features Disabled</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Add your Gemini Pro API key to enable AI coaching, business Q&A, comparative analysis, and fraud
-                detection. Get your free API key at Google AI Studio.
+                The AI-powered features are currently disabled. Please contact support to enable them.
               </p>
-              <a
-                href="/dashboard/settings#pro-settings"
-                className="inline-block px-4 py-2 rounded-lg bg-accent text-accent-foreground font-medium hover:bg-accent/90 transition text-sm"
-              >
-                Configure API Key
-              </a>
             </div>
           </div>
         )}
@@ -163,17 +158,19 @@ export default function ProPage() {
                 <p className="text-xs text-muted-foreground">{settings?.cachePrompts ? "Enabled" : "Disabled"}</p>
               </div>
             </div>
+
             <div className="flex items-start gap-3">
               <div
-                className={`w-2 h-2 rounded-full mt-1.5 ${settings?.geminiApiKey ? "bg-accent" : "bg-muted-foreground"}`}
+                className={`w-2 h-2 rounded-full mt-1.5 ${process.env.NEXT_PUBLIC_GEMINI_API_KEY ? "bg-accent" : "bg-muted-foreground"}`}
               />
               <div>
                 <p className="text-sm font-medium text-foreground">API Key</p>
                 <p className="text-xs text-muted-foreground">
-                  {settings?.geminiApiKey ? "Configured" : "Not configured"}
+                  {process.env.NEXT_PUBLIC_GEMINI_API_KEY ? "Configured" : "Not configured"}
                 </p>
               </div>
             </div>
+
           </div>
         </section>
       </div>

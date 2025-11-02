@@ -116,7 +116,6 @@ export interface AnalyticsData {
 }
 
 export interface ProSettings {
-  geminiApiKey?: string
   cachePrompts: boolean
   coachTone: "formal" | "casual" | "technical"
   insightFrequency: "daily" | "weekly" | "real-time"
@@ -165,3 +164,9 @@ export interface ComparativeInsight {
   aiInterpretation: string
   forecast30Day?: number
 }
+
+export interface Category {
+  id: string;
+  name: string;
+}
+

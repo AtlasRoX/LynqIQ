@@ -13,9 +13,6 @@ export default function SettingsPage() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [savedMessage, setSavedMessage] = useState(false)
-  const [apiKeyInput, setApiKeyInput] = useState("")
-  const [showApiKey, setShowApiKey] = useState(false)
-
   useEffect(() => {
     const checkAuth = async () => {
       const {
@@ -54,18 +51,6 @@ export default function SettingsPage() {
       localStorage.clear()
       setSavedMessage(true)
       setTimeout(() => setSavedMessage(false), 3000)
-    }
-  }
-
-  const handleUpdateApiKey = async () => {
-    if (!apiKeyInput.trim()) return
-    try {
-      await setApiKey(apiKeyInput)
-      setSavedMessage(true)
-      setApiKeyInput("")
-      setTimeout(() => setSavedMessage(false), 3000)
-    } catch (error) {
-      console.error("[v0] Error updating API key:", error)
     }
   }
 
@@ -159,55 +144,10 @@ export default function SettingsPage() {
           <div>
             <h2 className="text-xl font-semibold text-foreground mb-4">Pro Features</h2>
             <p className="text-muted-foreground mb-6">
-              Enable AI-powered coaching, forecasts, and fraud detection with your Gemini Pro API key.
+              Manage your Pro feature preferences.
             </p>
 
             <div className="space-y-4">
-              {/* API Key */}
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Gemini Pro API Key</label>
-                <div className="flex gap-2">
-                  <input
-                    type={showApiKey ? "text" : "password"}
-                    value={apiKeyInput}
-                    onChange={(e) => setApiKeyInput(e.target.value)}
-                    placeholder="sk-... (your API key is encrypted locally)"
-                    className="flex-1 px-4 py-2 rounded-lg bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                  <button
-                    onClick={() => setShowApiKey(!showApiKey)}
-                    className="px-3 py-2 rounded-lg border border-border hover:bg-card/50 transition text-muted-foreground text-sm"
-                  >
-                    {showApiKey ? "Hide" : "Show"}
-                  </button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Get your free API key at{" "}
-                  <a
-                    href="https://makersuite.google.com/app/apikey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Google AI Studio
-                  </a>
-                </p>
-              </div>
-
-              <button
-                onClick={handleUpdateApiKey}
-                disabled={!apiKeyInput.trim()}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 disabled:opacity-50 transition"
-              >
-                Save API Key
-              </button>
-
-              {settings?.geminiApiKey && (
-                <div className="p-3 rounded-lg bg-accent/10 border border-accent/30 text-sm text-accent">
-                  API key configured. Pro features are now active.
-                </div>
-              )}
-
               {/* Coach Tone */}
               <div className="pt-4 border-t border-border">
                 <label className="block text-sm font-medium text-foreground mb-2">Coach Communication Style</label>

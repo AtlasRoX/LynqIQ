@@ -1,7 +1,7 @@
 "use client"
 
 import { getSupabaseClient } from "@/lib/supabase-client"
-import { getStore } from "@/lib/storage/indexeddb"
+import { get, set } from "@/lib/supabase/db"
 import type { Product, Sale, Customer, Cost } from "@/lib/types"
 
 interface SyncState {
@@ -18,7 +18,6 @@ class SupabaseSync {
   }
 
   private supabase = getSupabaseClient()
-  private store = getStore()
 
   async initSync(): Promise<void> {
     try {
@@ -29,7 +28,7 @@ class SupabaseSync {
       if (!session) return
 
       // Load sync state from storage
-      const state = await this.store.get("sync-state")
+      const state = await get("sync-state")
       if (state) {
         this.syncState = state
       }
@@ -75,7 +74,7 @@ class SupabaseSync {
       this.syncState.error = error instanceof Error ? error.message : "Sync error"
     } finally {
       this.syncState.syncing = false
-      await this.store.set("sync-state", this.syncState)
+      await set("sync-state", this.syncState)
     }
   }
 
@@ -115,7 +114,7 @@ class SupabaseSync {
       this.syncState.error = error instanceof Error ? error.message : "Sync error"
     } finally {
       this.syncState.syncing = false
-      await this.store.set("sync-state", this.syncState)
+      await set("sync-state", this.syncState)
     }
   }
 
@@ -157,7 +156,7 @@ class SupabaseSync {
       this.syncState.error = error instanceof Error ? error.message : "Sync error"
     } finally {
       this.syncState.syncing = false
-      await this.store.set("sync-state", this.syncState)
+      await set("sync-state", this.syncState)
     }
   }
 
@@ -194,7 +193,7 @@ class SupabaseSync {
       this.syncState.error = error instanceof Error ? error.message : "Sync error"
     } finally {
       this.syncState.syncing = false
-      await this.store.set("sync-state", this.syncState)
+      await set("sync-state", this.syncState)
     }
   }
 

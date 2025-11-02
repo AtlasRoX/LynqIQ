@@ -48,8 +48,8 @@ export default function SaleTable({ sales, customers, products, loading, onEdit,
                 <td className="px-6 py-4 text-sm text-foreground font-medium">{customer?.name || "-"}</td>
                 <td className="px-6 py-4 text-sm text-muted-foreground">{product?.name || "-"}</td>
                 <td className="px-6 py-4 text-sm text-muted-foreground">{sale.quantity}</td>
-                <td className="px-6 py-4 text-sm text-muted-foreground">${sale.unitPrice.toFixed(2)}</td>
-                <td className="px-6 py-4 text-sm text-accent font-medium">${sale.totalAmount.toFixed(2)}</td>
+                <td className="px-6 py-4 text-sm text-muted-foreground">৳{sale.unitPrice.toFixed(2)}</td>
+                <td className="px-6 py-4 text-sm text-accent font-medium">৳{sale.totalAmount.toFixed(2)}</td>
                 <td className="px-6 py-4 text-sm text-muted-foreground">
                   {new Date(sale.saleDate).toLocaleDateString()}
                 </td>

@@ -77,7 +77,7 @@ export default function CostsPage() {
         {/* Stats */}
         <div className="glass p-4">
           <p className="text-sm text-muted-foreground mb-1">Total Costs</p>
-          <p className="text-2xl font-bold text-destructive">${totalCosts.toFixed(2)}</p>
+          <p className="text-2xl font-bold text-destructive">৳{totalCosts.toFixed(2)}</p>
         </div>
 
         {/* Category Breakdown */}
@@ -85,7 +85,7 @@ export default function CostsPage() {
           {Object.entries(costsByCategory).map(([category, amount]) => (
             <div key={category} className="glass p-4">
               <p className="text-sm text-muted-foreground mb-1 capitalize">{category}</p>
-              <p className="text-2xl font-bold text-foreground">${amount.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-foreground">৳{amount.toFixed(2)}</p>
             </div>
           ))}
         </div>

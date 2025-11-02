@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { db } from "@/lib/storage/indexeddb"
+import { get, set, addToStore, getAllFromStore, updateInStore, TABLE_NAMES } from "@/lib/supabase/db"
 import type { ProSettings, CoachCard, FraudSignal } from "@/lib/types"
 
 export function useProSettings() {
@@ -11,7 +11,7 @@ export function useProSettings() {
   useEffect(() => {
     const loadSettings = async () => {
       try {
-        const stored = await db.get("pro_settings")
+        const stored = await get(TABLE_NAMES.PRO_SETTINGS);
         if (stored) {
           setSettings(stored)
         } else {
@@ -39,7 +39,7 @@ export function useProSettings() {
   const updateSettings = async (newSettings: Partial<ProSettings>) => {
     try {
       const updated = { ...settings, ...newSettings, updatedAt: Date.now() } as ProSettings
-      await db.set("pro_settings", updated)
+      await set(TABLE_NAMES.PRO_SETTINGS, updated);
       setSettings(updated)
       return updated
     } catch (error) {
@@ -48,11 +48,7 @@ export function useProSettings() {
     }
   }
 
-  const setApiKey = async (apiKey: string) => {
-    return updateSettings({ geminiApiKey: apiKey })
-  }
-
-  return { settings, loading, updateSettings, setApiKey }
+  return { settings, loading, updateSettings }
 }
 
 export function useCoachCards() {
@@ -62,7 +58,7 @@ export function useCoachCards() {
   useEffect(() => {
     const loadCards = async () => {
       try {
-        const stored = (await db.get("coach_cards")) || []
+        const stored = (await getAllFromStore<CoachCard>(TABLE_NAMES.COACH_CARDS)) || [];
         setCards(stored.filter((c: CoachCard) => !c.isDismissed))
       } catch (error) {
         console.error("[v0] Error loading coach cards:", error)
@@ -76,33 +72,30 @@ export function useCoachCards() {
 
   const addCard = async (card: Omit<CoachCard, "id" | "generatedAt">) => {
     try {
-      const newCard: CoachCard = {
+      const newCard: Omit<CoachCard, "id"> = {
         ...card,
-        id: `card_${Date.now()}`,
         generatedAt: Date.now(),
-      }
-      const stored = (await db.get("coach_cards")) || []
-      const updated = [...stored, newCard]
-      await db.set("coach_cards", updated)
-      setCards(updated.filter((c: CoachCard) => !c.isDismissed))
-      return newCard
+      };
+      await addToStore(TABLE_NAMES.COACH_CARDS, newCard);
+      const stored = (await getAllFromStore<CoachCard>(TABLE_NAMES.COACH_CARDS)) || [];
+      setCards(stored.filter((c: CoachCard) => !c.isDismissed));
+      return newCard as CoachCard;
     } catch (error) {
-      console.error("[v0] Error adding coach card:", error)
-      throw error
+      console.error("[v0] Error adding coach card:", error);
+      throw error;
     }
-  }
+  };
 
   const dismissCard = async (cardId: string) => {
     try {
-      const stored = (await db.get("coach_cards")) || []
-      const updated = stored.map((c: CoachCard) => (c.id === cardId ? { ...c, isDismissed: true } : c))
-      await db.set("coach_cards", updated)
-      setCards(updated.filter((c: CoachCard) => !c.isDismissed))
+      await updateInStore(TABLE_NAMES.COACH_CARDS, { id: cardId, isDismissed: true });
+      const stored = (await getAllFromStore<CoachCard>(TABLE_NAMES.COACH_CARDS)) || [];
+      setCards(stored.filter((c: CoachCard) => !c.isDismissed));
     } catch (error) {
-      console.error("[v0] Error dismissing card:", error)
-      throw error
+      console.error("[v0] Error dismissing card:", error);
+      throw error;
     }
-  }
+  };
 
   return { cards, loading, addCard, dismissCard }
 }
@@ -114,7 +107,7 @@ export function useFraudSignals() {
   useEffect(() => {
     const loadSignals = async () => {
       try {
-        const stored = (await db.get("fraud_signals")) || []
+        const stored = (await getAllFromStore<FraudSignal>(TABLE_NAMES.FRAUD_SIGNALS)) || [];
         setSignals(stored)
       } catch (error) {
         console.error("[v0] Error loading fraud signals:", error)
@@ -128,21 +121,19 @@ export function useFraudSignals() {
 
   const addSignal = async (signal: Omit<FraudSignal, "id" | "detectedAt">) => {
     try {
-      const newSignal: FraudSignal = {
+      const newSignal: Omit<FraudSignal, "id"> = {
         ...signal,
-        id: `fraud_${Date.now()}`,
         detectedAt: Date.now(),
-      }
-      const stored = (await db.get("fraud_signals")) || []
-      const updated = [...stored, newSignal]
-      await db.set("fraud_signals", updated)
-      setSignals(updated)
-      return newSignal
+      };
+      await addToStore(TABLE_NAMES.FRAUD_SIGNALS, newSignal);
+      const stored = (await getAllFromStore<FraudSignal>(TABLE_NAMES.FRAUD_SIGNALS)) || [];
+      setSignals(stored);
+      return newSignal as FraudSignal;
     } catch (error) {
-      console.error("[v0] Error adding fraud signal:", error)
-      throw error
+      console.error("[v0] Error adding fraud signal:", error);
+      throw error;
     }
-  }
+  };
 
   return { signals, loading, addSignal }
 }

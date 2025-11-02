@@ -21,7 +21,7 @@ export function BusinessQA({ businessContext }: Props) {
 
     setLoading(true)
     try {
-      const response = await generateBusinessQA(question, businessContext, settings?.geminiApiKey)
+      const response = await generateBusinessQA(question, businessContext)
       setAnswer(response)
       setHistory([...history, { question, answer: response }])
       setQuestion("")
@@ -40,9 +40,11 @@ export function BusinessQA({ businessContext }: Props) {
         <h3 className="font-semibold text-foreground">Business Q&A with Coach</h3>
       </div>
 
-      {!settings?.geminiApiKey && (
+
+
+      {!process.env.NEXT_PUBLIC_GEMINI_API_KEY && (
         <div className="p-4 rounded-lg bg-accent/10 border border-accent/30 text-sm text-accent">
-          Add your Gemini API key in Settings to enable AI-powered Q&A
+          The AI-powered Q&A is currently disabled. Please contact support to enable it.
         </div>
       )}
 
@@ -67,11 +69,11 @@ export function BusinessQA({ businessContext }: Props) {
           onKeyPress={(e) => e.key === "Enter" && handleAsk()}
           placeholder="Ask about your business..."
           className="flex-1 px-4 py-2 rounded-lg bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-          disabled={loading || !settings?.geminiApiKey}
+          disabled={loading || !process.env.NEXT_PUBLIC_GEMINI_API_KEY}
         />
         <button
           onClick={handleAsk}
-          disabled={loading || !question.trim() || !settings?.geminiApiKey}
+          disabled={loading || !question.trim() || !process.env.NEXT_PUBLIC_GEMINI_API_KEY}
           className="px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 disabled:opacity-50 transition flex items-center gap-2"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
